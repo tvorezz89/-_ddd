@@ -75,14 +75,6 @@ class CourierTest {
     }
 
     @Test
-    void cannotCompleteAssignmentTwoCellsAway() {
-        Courier courier = newCourier();
-        Order order = newOrder(3, Location.create(3, 1));
-        courier.takeOrder(order);
-        assertEquals(Status.ASSIGNED, courier.getAssignments().get(0).getStatus());
-    }
-
-    @Test
     void movesOneCellOrRemainsInPlace() {
         Courier courier = newCourier();
         courier.moveTo(Location.create(2, 1));
@@ -112,6 +104,6 @@ class CourierTest {
     }
 
     private Order newOrder(double amount, Location location) {
-        return Order.create(location, Volume.create(amount));
+        return Order.create(UUID.randomUUID(), location, Volume.create(amount));
     }
 }

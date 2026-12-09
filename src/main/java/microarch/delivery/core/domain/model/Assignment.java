@@ -2,10 +2,13 @@ package microarch.delivery.core.domain.model;
 
 import jakarta.persistence.*;
 import libs.ddd.BaseEntity;
+import libs.errs.Error;
+import libs.errs.Result;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
+import java.util.Objects;
 import java.util.UUID;
 
 @Entity
@@ -59,10 +62,13 @@ public class Assignment extends BaseEntity<UUID> {
             throw new IllegalArgumentException("Wrong courierLocation");
         }
         var distance = courierLocation.calculateDistanceTo(this.location);
-        if (distance <= MIN_DISTANCE && !Status.COMPLETED.equals(this.status)) {
-            this.status = Status.COMPLETED;
-        } else {
+        if (distance > MIN_DISTANCE) {
             throw new IllegalArgumentException("Distance to order is too big");
         }
+
+        if (Status.COMPLETED.equals(this.status)) {
+            throw new IllegalArgumentException("Wrong status!");
+        }
+        this.status = Status.COMPLETED;
     }
 }

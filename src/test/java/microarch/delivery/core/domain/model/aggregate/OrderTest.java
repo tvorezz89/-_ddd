@@ -15,7 +15,7 @@ class OrderTest {
 
     @Test
     void createsOrderWithProvidedIdAndCreatedStatus() {
-        Order order = Order.create(destination, volume);
+        Order order = Order.create(UUID.randomUUID(), destination, volume);
         assertEquals(destination, order.getLocation());
         assertEquals(volume, order.getVolume());
         assertEquals(OrderStatus.CREATED, order.getStatus());
@@ -23,8 +23,9 @@ class OrderTest {
 
     @Test
     void rejectsMissingArguments() {
-        assertThrows(IllegalArgumentException.class, () -> Order.create(null, volume));
-        assertThrows(IllegalArgumentException.class, () -> Order.create(destination, null));
+        assertThrows(IllegalArgumentException.class, () -> Order.create(UUID.randomUUID(), null, volume));
+        assertThrows(IllegalArgumentException.class, () -> Order.create(null, destination, volume));
+        assertThrows(IllegalArgumentException.class, () -> Order.create(UUID.randomUUID(), destination, null));
     }
 
     @Test
@@ -60,6 +61,6 @@ class OrderTest {
     }
 
     private Order newOrder() {
-        return Order.create(destination, volume);
+        return Order.create(UUID.randomUUID(), destination, volume);
     }
 }

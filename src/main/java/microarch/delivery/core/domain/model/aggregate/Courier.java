@@ -58,16 +58,26 @@ public class Courier extends Aggregate<UUID> {
             throw new IllegalArgumentException("Order must not be null");
         if (order.getStatus() != OrderStatus.CREATED)
             return false;
-        double occupied = assignments.stream().filter(a -> a.getStatus() == Status.ASSIGNED)
-                .mapToDouble(a -> a.getVolume().getAmount()).sum();
-        return occupied + order.getVolume().getAmount() <= maxVolume.getAmount();
+        Volume current = calcCurrentVolume();
+        var sumValue = current.add(order.getVolume());
+        return sumValue.isLessOrEqual(maxVolume);
+    }
+
+    public Volume calcCurrentVolume() {
+        Volume volume = Volume.create(0);
+        return assignments.stream().filter(a -> Status.ASSIGNED == a.getStatus()).map(Assignment::getVolume)
+                .reduce(volume, Volume::add);
     }
 
     public void takeOrder(Order order) {
         if (!canTake(order)) {
             throw new IllegalArgumentException("Courier can t take this order!");
         }
-        assignments.add(Assignment.create(order.getId(), order.getVolume(), order.getLocation(), Status.ASSIGNED));
+        var assignment = Assignment.create(order.getId(), order.getVolume(), order.getLocation(), Status.ASSIGNED);
+        if (assignments.contains(assignment)) {
+            throw new IllegalArgumentException("Assignment already has added!");
+        }
+        assignments.add(assignment);
     }
 
     public void completeAssignment(Order order) {

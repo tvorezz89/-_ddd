@@ -35,12 +35,14 @@ public class Order extends Aggregate<UUID> {
         this.status = OrderStatus.CREATED;
     }
 
-    public static Order create(Location location, Volume volume) {
+    public static Order create(UUID orderId, Location location, Volume volume) {
+        if (orderId == null)
+            throw new IllegalArgumentException("Order id must not be null");
         if (location == null)
             throw new IllegalArgumentException("Order location must not be null");
         if (volume == null)
             throw new IllegalArgumentException("Order volume must not be null");
-        return new Order(UUID.randomUUID(), location, volume);
+        return new Order(orderId, location, volume);
     }
 
     public void assign() {
