@@ -8,6 +8,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 import java.util.List;
+import java.util.Objects;
 
 @Getter
 @Embeddable
@@ -18,10 +19,21 @@ public class Volume extends ValueObject<Volume> {
     private final double amount;
 
     public static Volume create(double amount) {
-        if (amount <= MIN_VALUE) {
+        if (amount < MIN_VALUE) {
             throw new IllegalArgumentException("Wrong amount of volume");
         }
         return new Volume(amount);
+    }
+
+    public boolean isLessOrEqual(Volume volume) {
+        return this.getAmount() <= volume.getAmount();
+    }
+
+    public Volume add(Volume other) {
+        if (other == null) {
+            throw new IllegalArgumentException("Wrong volume");
+        }
+        return new Volume(this.getAmount() + other.getAmount());
     }
 
     @Override
