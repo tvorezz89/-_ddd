@@ -12,21 +12,13 @@ import microarch.delivery.core.domain.model.Volume;
 
 import java.util.UUID;
 
-@Entity
-@Table(name = "order")
 @NoArgsConstructor(force = true, access = AccessLevel.PROTECTED)
 @Getter
 public class Order extends Aggregate<UUID> {
-    @Column(name = "volume")
-    @Embedded
     private Volume volume;
 
-    @Column(name = "location")
-    @Embedded
     private Location location;
 
-    @Enumerated(EnumType.STRING)
-    @Column(name = "order_status")
     private OrderStatus status;
 
     private Order(UUID id, Location location, Volume volume) {
@@ -34,6 +26,13 @@ public class Order extends Aggregate<UUID> {
         this.location = location;
         this.volume = volume;
         this.status = OrderStatus.CREATED;
+    }
+
+    private Order(UUID id, Location location, Volume volume, OrderStatus status) {
+        super(id);
+        this.location = location;
+        this.volume = volume;
+        this.status = status;
     }
 
     public static Order create(UUID orderId, Location location, Volume volume) {
@@ -58,5 +57,9 @@ public class Order extends Aggregate<UUID> {
             throw new IllegalStateException("Only ASSIGNED order can be completed");
         }
         status = OrderStatus.COMPLETED;
+    }
+
+    public static Order restore(UUID id, Location location, Volume volume, OrderStatus status) {
+        return new Order(id, location, volume, status);
     }
 }
