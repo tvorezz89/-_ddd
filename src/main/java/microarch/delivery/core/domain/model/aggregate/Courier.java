@@ -16,31 +16,27 @@ import java.util.Collections;
 import java.util.List;
 import java.util.UUID;
 
-@Entity
-@Table(name = "courier")
 @NoArgsConstructor(force = true, access = AccessLevel.PROTECTED)
 @Getter
 public class Courier extends Aggregate<UUID> {
     private static final double VOLUME_MAX = 20.0;
 
-    @Column(name = "name")
     private final String name;
-
-    @Embedded
-    @Column(name = "max_volume")
     private final Volume maxVolume;
-
-    @Embedded
-    @Column(name = "location")
     private Location location;
-
-    @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
-    @JoinColumn(name = "courier_id", nullable = false)
     private List<Assignment> assignments = new ArrayList<>();
 
     private Courier(UUID id, String name, Location location) {
         super(id);
         this.name = name;
+        this.maxVolume = Volume.create(VOLUME_MAX);
+        this.location = location;
+    }
+
+    private Courier(UUID id, String name, Location location, List<Assignment> assignments) {
+        super(id);
+        this.name = name;
+        this.assignments = assignments;
         this.maxVolume = Volume.create(VOLUME_MAX);
         this.location = location;
     }
@@ -100,5 +96,9 @@ public class Courier extends Aggregate<UUID> {
 
     private Assignment findAssignment(Order order) {
         return assignments.stream().filter(a -> a.getOrderId().equals(order.getId())).findFirst().orElse(null);
+    }
+
+    public static Courier restore(UUID id, String name, Location location, List<Assignment> assignments) {
+        return new Courier(id, name, location, assignments);
     }
 }
