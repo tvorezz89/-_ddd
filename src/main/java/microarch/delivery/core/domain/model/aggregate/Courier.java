@@ -74,8 +74,8 @@ public class Courier extends Aggregate<UUID> {
             throw new IllegalArgumentException("Courier can t take this order!");
         }
         var assignment = Assignment.create(order.getId(), order.getVolume(), order.getLocation(), Status.ASSIGNED);
-        if (assignments.contains(assignment)) {
-            throw new IllegalArgumentException("Assignment already has added!");
+        if (assignments.stream().map(Assignment::getOrderId).anyMatch(s -> s.equals(order.getId()))) {
+            throw new IllegalArgumentException("Assignment with this order already has added!");
         }
         assignments.add(assignment);
     }
