@@ -1,0 +1,35 @@
+package microarch.delivery.core.domain.service;
+
+import microarch.delivery.core.domain.model.OrderStatus;
+import microarch.delivery.core.domain.model.aggregate.Courier;
+import microarch.delivery.core.domain.model.aggregate.Order;
+import org.springframework.stereotype.Service;
+
+import java.util.Comparator;
+import java.util.List;
+
+@Service
+public class DispatchService {
+
+    public Courier dispatch(Order order, List<Courier> couriers) {
+        if (order == null) {
+            throw new IllegalArgumentException("Order must not be null");
+        }
+        if (couriers == null) {
+            throw new IllegalArgumentException("Couriers must not be null");
+        }
+        if (couriers.isEmpty()) {
+            throw new IllegalArgumentException("Couriers must not be empty");
+        }
+        if (order.getStatus() != OrderStatus.CREATED) {
+            throw new IllegalStateException("Only created order can be dispatched");
+        }
+        return couriers.stream().filter(courier -> courier.canTake(order))
+                .min(Comparator.comparingInt(courier -> courier.getLocation().calculateDistanceTo(order.getLocation())))
+                .map(courier -> {
+                    courier.takeOrder(order);
+                    order.assign();
+                    return courier;
+                }).orElseThrow(() -> new IllegalStateException("No available courier!"));
+    }
+}
