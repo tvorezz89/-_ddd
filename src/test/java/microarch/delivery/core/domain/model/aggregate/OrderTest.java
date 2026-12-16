@@ -1,5 +1,6 @@
 package microarch.delivery.core.domain.model.aggregate;
 
+import libs.errs.WrongStatusException;
 import microarch.delivery.core.domain.model.Location;
 import microarch.delivery.core.domain.model.OrderStatus;
 import microarch.delivery.core.domain.model.Volume;
@@ -48,7 +49,7 @@ class OrderTest {
     void cannotAssignTwice() {
         Order order = newOrder();
         order.assign();
-        assertThrows(IllegalStateException.class, order::assign);
+        assertThrows(WrongStatusException.class, order::assign);
     }
 
     @Test
@@ -56,7 +57,7 @@ class OrderTest {
         Order order = newOrder();
         order.assign();
         order.complete();
-        assertThrows(IllegalStateException.class, order::assign);
+        assertThrows(WrongStatusException.class, order::assign);
         assertThrows(IllegalStateException.class, order::complete);
     }
 

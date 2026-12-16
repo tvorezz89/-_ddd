@@ -2,6 +2,7 @@ package microarch.delivery.core.domain.model.aggregate;
 
 import jakarta.persistence.*;
 import libs.ddd.Aggregate;
+import libs.errs.WrongStatusException;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -47,7 +48,7 @@ public class Order extends Aggregate<UUID> {
 
     public void assign() {
         if (status != OrderStatus.CREATED) {
-            throw new IllegalStateException("Only CREATED order can be assigned");
+            throw new WrongStatusException(OrderStatus.CREATED.getName());
         }
         status = OrderStatus.ASSIGNED;
     }
