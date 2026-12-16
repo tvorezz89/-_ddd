@@ -1,5 +1,7 @@
 package microarch.delivery.core.domain.service;
 
+import libs.errs.EmptyCouriersException;
+import libs.errs.NoAvailableCourierException;
 import microarch.delivery.core.domain.model.Location;
 import microarch.delivery.core.domain.model.OrderStatus;
 import microarch.delivery.core.domain.model.Volume;
@@ -48,6 +50,23 @@ class DispatchServiceTest {
         Courier overloadedCourier = Courier.create(Location.create(5, 5), "Overloaded");
         overloadedCourier.takeOrder(Order
                 .create(UUID.randomUUID(), Location.create(1, 1), Volume.create(20)));
-        assertThrows(IllegalStateException.class, () -> dispatchService.dispatch(order, List.of(overloadedCourier)));
+        assertThrows(NoAvailableCourierException.class, () -> dispatchService.dispatch(order, List.of(overloadedCourier)));
+    }
+
+    @Test
+    void shouldThrowWhenEmptyCouriers() {
+        Order order = Order
+                .create(UUID.randomUUID(), Location.create(5, 5), Volume.create(1));
+        assertThrows(EmptyCouriersException.class, () -> dispatchService.dispatch(order, List.of()));
+    }
+
+    @Test
+    void shouldThrowWhenOrderComplete() {
+        Order order = Order
+                .create(UUID.randomUUID(), Location.create(5, 5), Volume.create(1));
+        Courier availableCourier = Courier.create(Location.create(10, 10), "Available");
+        order.assign();
+        order.complete();
+        assertThrows(IllegalStateException.class, () -> dispatchService.dispatch(order, List.of(availableCourier)));
     }
 }

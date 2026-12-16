@@ -1,5 +1,7 @@
 package microarch.delivery.core.domain.service;
 
+import libs.errs.EmptyCouriersException;
+import libs.errs.NoAvailableCourierException;
 import microarch.delivery.core.domain.model.OrderStatus;
 import microarch.delivery.core.domain.model.aggregate.Courier;
 import microarch.delivery.core.domain.model.aggregate.Order;
@@ -19,7 +21,7 @@ public class DispatchService {
             throw new IllegalArgumentException("Couriers must not be null");
         }
         if (couriers.isEmpty()) {
-            throw new IllegalArgumentException("Couriers must not be empty");
+            throw new EmptyCouriersException();
         }
         if (order.getStatus() != OrderStatus.CREATED) {
             throw new IllegalStateException("Only created order can be dispatched");
@@ -30,6 +32,6 @@ public class DispatchService {
                     courier.takeOrder(order);
                     order.assign();
                     return courier;
-                }).orElseThrow(() -> new IllegalStateException("No available courier!"));
+                }).orElseThrow(NoAvailableCourierException::new);
     }
 }
