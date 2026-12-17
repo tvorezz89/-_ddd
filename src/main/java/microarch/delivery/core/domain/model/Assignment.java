@@ -11,30 +11,29 @@ import lombok.NoArgsConstructor;
 import java.util.Objects;
 import java.util.UUID;
 
-@Entity
-@Table(name = "assignment")
 @NoArgsConstructor(force = true, access = AccessLevel.PROTECTED)
 @Getter
 public class Assignment extends BaseEntity<UUID> {
     private static final int MIN_DISTANCE = 1;
 
-    @Column(name = "order_id")
     private final UUID orderId;
 
-    @Column(name = "volume")
-    @Embedded
     private final Volume volume;
 
-    @Column(name = "location")
-    @Embedded
     private final Location location;
 
-    @Enumerated(EnumType.STRING)
-    @Column(name = "assignment_status")
     private Status status;
 
     private Assignment(UUID orderId, Volume volume, Location location, Status status) {
         super(UUID.randomUUID());
+        this.orderId = orderId;
+        this.volume = volume;
+        this.location = location;
+        this.status = status;
+    }
+
+    private Assignment(UUID id, UUID orderId, Volume volume, Location location, Status status) {
+        super(id);
         this.orderId = orderId;
         this.volume = volume;
         this.location = location;
@@ -70,5 +69,9 @@ public class Assignment extends BaseEntity<UUID> {
             throw new IllegalArgumentException("Wrong status!");
         }
         this.status = Status.COMPLETED;
+    }
+
+    public static Assignment restore(UUID id, UUID orderId, Volume volume, Location location, Status status) {
+        return new Assignment(id, orderId, volume, location, status);
     }
 }
