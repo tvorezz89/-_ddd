@@ -1,6 +1,5 @@
 package microarch.delivery.adapters.out.postgres.courier;
 
-
 import microarch.delivery.adapters.out.postgres.model.AssignmentJpaEntity;
 import microarch.delivery.adapters.out.postgres.model.CourierJpaEntity;
 import microarch.delivery.core.domain.model.Assignment;

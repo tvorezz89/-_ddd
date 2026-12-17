@@ -29,8 +29,7 @@ class AssignOrderUseCaseTest {
 
     @Test
     void execute_success() {
-        Order order = Order
-                .create(UUID.randomUUID(), Location.create(5, 5), Volume.create(5));
+        Order order = Order.create(UUID.randomUUID(), Location.create(5, 5), Volume.create(5));
         Courier courier = Courier.create(Location.create(1, 1), "here");
 
         assignOrderUseCase.execute(order, courier);
