@@ -2,6 +2,7 @@ package microarch.delivery.core.domain.service;
 
 import libs.errs.EmptyCouriersException;
 import libs.errs.NoAvailableCourierException;
+import libs.errs.WrongStatusException;
 import microarch.delivery.core.domain.model.Location;
 import microarch.delivery.core.domain.model.OrderStatus;
 import microarch.delivery.core.domain.model.Volume;
@@ -67,6 +68,6 @@ class DispatchServiceTest {
         Courier availableCourier = Courier.create(Location.create(10, 10), "Available");
         order.assign();
         order.complete();
-        assertThrows(IllegalStateException.class, () -> dispatchService.dispatch(order, List.of(availableCourier)));
+        assertThrows(WrongStatusException.class, () -> dispatchService.dispatch(order, List.of(availableCourier)));
     }
 }
