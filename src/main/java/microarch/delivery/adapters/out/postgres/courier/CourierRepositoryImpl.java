@@ -7,6 +7,7 @@ import org.springframework.stereotype.Repository;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 @Repository
@@ -27,7 +28,7 @@ public class CourierRepositoryImpl implements CourierRepository {
     }
 
     @Override
-    public Optional<Courier> getById(String id) {
+    public Optional<Courier> getById(UUID id) {
         return jpaCourierRepository.findById(id).map(courierMapper::toDomain);
     }
 

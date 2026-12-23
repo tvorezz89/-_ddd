@@ -4,6 +4,7 @@ import microarch.delivery.core.domain.model.aggregate.Order;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 public interface OrderRepository {
 
@@ -11,7 +12,7 @@ public interface OrderRepository {
 
     void update(Order order);
 
-    Optional<Order> findById(String id);
+    Optional<Order> findById(UUID id);
 
     Optional<Order> findAnyCreated();
 
