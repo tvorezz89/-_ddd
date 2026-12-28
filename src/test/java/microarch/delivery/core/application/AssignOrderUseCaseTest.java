@@ -4,7 +4,6 @@ import microarch.delivery.core.domain.model.Location;
 import microarch.delivery.core.domain.model.Volume;
 import microarch.delivery.core.domain.model.aggregate.Courier;
 import microarch.delivery.core.domain.model.aggregate.Order;
-import microarch.delivery.core.domain.service.DispatchService;
 import microarch.delivery.core.ports.CourierRepository;
 import microarch.delivery.core.ports.OrderRepository;
 import org.junit.jupiter.api.Test;
